@@ -136,12 +136,68 @@ h1 {
   clip-path: inset(50%);
 }
 
+/* Portada: ocupa toda la pantalla y se abre tocando en cualquier punto */
+.portada {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4svh;
+  width: 100%;
+  padding: 0 3vw 12svh 60vw;
+  border: 0;
+  background: rgb(21 11 43 / 0.45);
+  color: #fff6e6;
+  font: italic 400 min(4.6vw, 9svh) / 1.1 'EB Garamond', Garamond, Georgia, serif;
+  cursor: pointer;
+}
+
+.sobre {
+  width: min(31vw, 62svh);
+  rotate: -2.5deg;
+  filter: drop-shadow(0 1.2rem 2rem rgb(15 5 25 / 0.6));
+  transition: rotate 0.3s, scale 0.3s;
+}
+
+.portada:hover .sobre {
+  rotate: 0deg;
+  scale: 1.03;
+}
+
+.portada:focus-visible {
+  outline: 3px solid #ffd88f;
+  outline-offset: -0.8rem;
+}
+
+.saliendo {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.saliendo .sobre {
+  scale: 1.25;
+  transition: scale 0.6s;
+}
+
 /* Vertical: texto, foto y ayuntamiento, de arriba abajo */
 @media (max-aspect-ratio: 1/1) {
   .felicitacion {
     --plaza: 6svh;
     --edificio: min(98vw, 44svh);
     --centro: 50vw;
+  }
+
+  .portada {
+    padding: 0 1rem 42svh;
+    font-size: min(11vw, 6svh);
+  }
+
+  .sobre {
+    width: min(72vw, 42svh);
   }
 
   .contenido {
@@ -172,5 +228,9 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .foto {
     animation: none;
+  }
+
+  .sobre {
+    transition: none;
   }
 }

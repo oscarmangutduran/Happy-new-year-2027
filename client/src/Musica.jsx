@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
-// «Jingle Bells» (J. L. Pierpont, 1857, dominio público) en caja de música.
+// «Jingle Bells» (J. L. Pierpont, 1857, dominio público) tocada a piano.
 // Cada nota es «nombre:tiempos»; sin número dura un tiempo.
-const TIEMPO = 0.3
+const TIEMPO = 0.31
 const ESTROFA = `
   D4 B4 A4 G4 D4:3 D4:.5 D4:.5 D4 B4 A4 G4 E4:4
   E4 C5 B4 A4 F#4:4 D5 D5 C5 A4 B4:4
@@ -32,8 +32,8 @@ const frecuencia = (nota) =>
   440 * 2 ** ((SEMITONOS[nota.slice(0, -1)] + 12 * (nota.at(-1) - 4) - 9) / 12)
 
 const RITMO = 32000
-const CAJA = [[1, 1], [2, 0.25], [4, 0.22], [6.3, 0.06]]
-const SUAVE = [[1, 1], [2, 0.3]]
+// Peso de cada armónico de la cuerda
+const PIANO = [1, 0.55, 0.3, 0.2, 0.11, 0.07, 0.04, 0.025]
 
 // Calcula una vuelta completa. Las colas que pasan del final siguen al principio,
 // así el bucle no tiene corte.
@@ -42,102 +42,116 @@ function componer() {
   const onda = new Float32Array(Math.round(acordes.length * 4 * TIEMPO * RITMO))
   const total = onda.length
 
-  const sonar = (frec, t, volumen, cola, armonicos) => {
+  const tocar = (nota, t, volumen, duracion) => {
     const inicio = Math.round(t * RITMO)
-    for (const [multiplo, peso] of armonicos) {
-      const dura = Math.round((cola / Math.sqrt(multiplo)) * RITMO)
-      const caida = Math.exp(-7 / dura)
-      const giro = 2 * Math.cos((2 * Math.PI * frec * multiplo) / RITMO)
+    const base = frecuencia(nota)
+    const suelta = Math.round(duracion * RITMO)
+    const fin = suelta + Math.round(0.25 * RITMO)
+    PIANO.forEach((peso, k) => {
+      const n = k + 1
+      // Las cuerdas reales desafinan un poco los armónicos altos
+      const paso = (2 * Math.PI * base * n * Math.sqrt(1 + 0.0004 * n * n)) / RITMO
+      const giro = 2 * Math.cos(paso)
+      // Golpe que cae rápido y resonancia larga; los agudos se apagan antes
+      const caidaGolpe = Math.exp(-1 / (RITMO * 0.12 / Math.sqrt(n)))
+      const caidaCuerda = Math.exp(-1 / (RITMO * 1.3 * Math.sqrt(200 / base) / n))
+      const caidaApagado = Math.exp(-1 / (RITMO * 0.06))
+      let golpe = volumen * peso * 0.55
+      let cuerda = volumen * peso * 0.45
       // Seno por recurrencia: mucho más barato que Math.sin en cada muestra
-      let antes = -Math.sin((2 * Math.PI * frec * multiplo) / RITMO)
+      let antes = -Math.sin(paso)
       let ahora = 0
-      let fuerza = volumen * peso
-      for (let i = 0; i < dura; i++) {
-        onda[(inicio + i) % total] += ahora * fuerza * Math.min(1, i / 120)
+      for (let i = 0; i < fin; i++) {
+        onda[(inicio + i) % total] += ahora * (golpe + cuerda) * Math.min(1, i / 90)
         const luego = giro * ahora - antes
         antes = ahora
         ahora = luego
-        fuerza *= caida
+        golpe *= caidaGolpe
+        cuerda *= caidaCuerda
+        if (i > suelta) {
+          golpe *= caidaApagado
+          cuerda *= caidaApagado
+        }
       }
-    }
-  }
-
-  const cascabel = (t, volumen) => {
-    const inicio = Math.round(t * RITMO)
-    let previo = 0
-    for (let i = 0; i < 3200; i++) {
-      const ruido = Math.random() * 2 - 1
-      onda[(inicio + i) % total] += (ruido - previo) * 0.5 * volumen * Math.exp(-i / 580)
-      previo = ruido
+    })
+    // Roce del macillo
+    let grave = 0
+    for (let i = 0; i < 900; i++) {
+      grave += (Math.random() * 2 - 1 - grave) * 0.15
+      onda[(inicio + i) % total] += grave * volumen * 0.25 * Math.exp(-i / 220)
     }
   }
 
   let t = 0
-  for (const [nota, duracion = 1] of partir(MELODIA).map((n) => n.split(':'))) {
-    sonar(frecuencia(nota) * 2, t, 0.26, 1.5, CAJA)
-    t += duracion * TIEMPO
+  for (const [nota, tiempos = 1] of partir(MELODIA).map((n) => n.split(':'))) {
+    const acento = Math.round(t / TIEMPO) % 4 === 0 ? 1.12 : 1
+    tocar(nota, t, 0.3 * acento, tiempos * TIEMPO + 0.12)
+    t += tiempos * TIEMPO
   }
   acordes.forEach((acorde, compas) => {
     const c = compas * 4 * TIEMPO
-    const [bajo, quinta, ...resto] = NOTAS[acorde].map(frecuencia)
-    sonar(bajo * 2, c, 0.15, 0.9, SUAVE)
-    sonar(quinta * 2, c + 2 * TIEMPO, 0.13, 0.9, SUAVE)
-    for (const f of resto) {
-      sonar(f * 2, c + TIEMPO, 0.055, 0.6, SUAVE)
-      sonar(f * 2, c + 3 * TIEMPO, 0.055, 0.6, SUAVE)
+    const [bajo, quinta, ...resto] = NOTAS[acorde]
+    tocar(bajo, c, 0.2, TIEMPO * 2)
+    tocar(quinta, c + 2 * TIEMPO, 0.16, TIEMPO * 2)
+    for (const nota of resto) {
+      tocar(nota, c + TIEMPO, 0.075, TIEMPO * 0.9)
+      tocar(nota, c + 3 * TIEMPO, 0.075, TIEMPO * 0.9)
     }
-    for (let i = 0; i < 4; i++) cascabel(c + i * TIEMPO, i % 2 ? 0.07 : 0.04)
   })
-  return onda
+
+  // Volumen final parejo y sin saturar
+  let pico = 0
+  for (const v of onda) pico = Math.max(pico, Math.abs(v))
+  return onda.map((v) => (v / pico) * 0.85)
 }
 
-const GESTOS = ['pointerup', 'click', 'touchend', 'keydown']
+// WAV mono de 16 bits
+function crearWav(onda) {
+  const datos = new DataView(new ArrayBuffer(44 + onda.length * 2))
+  const texto = (lugar, s) => [...s].forEach((c, i) => datos.setUint8(lugar + i, c.charCodeAt(0)))
+  texto(0, 'RIFF')
+  datos.setUint32(4, 36 + onda.length * 2, true)
+  texto(8, 'WAVEfmt ')
+  datos.setUint32(16, 16, true)
+  datos.setUint16(20, 1, true)
+  datos.setUint16(22, 1, true)
+  datos.setUint32(24, RITMO, true)
+  datos.setUint32(28, RITMO * 2, true)
+  datos.setUint16(32, 2, true)
+  datos.setUint16(34, 16, true)
+  texto(36, 'data')
+  datos.setUint32(40, onda.length * 2, true)
+  onda.forEach((v, i) => {
+    datos.setInt16(44 + i * 2, v * 32767, true)
+  })
+  return new Blob([datos], { type: 'audio/wav' })
+}
+
+const GESTOS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
 
 export default function Musica() {
   useEffect(() => {
-    const ctx = new AudioContext()
-    const volumen = ctx.createGain()
-    volumen.gain.value = 0.7
-    volumen.connect(ctx.destination)
-    let activo = true
+    // <audio> y no Web Audio: en iPhone, Web Audio calla con el modo silencio
+    const url = URL.createObjectURL(crearWav(componer()))
+    const audio = new Audio(url)
+    audio.loop = true
 
-    const onda = componer()
-    const sonido = ctx.createBuffer(1, onda.length, RITMO)
-    sonido.copyToChannel(onda, 0)
-    const fuente = ctx.createBufferSource()
-    fuente.buffer = sonido
-    fuente.loop = true
-    fuente.connect(volumen)
-    fuente.start()
-
-    // Se intenta al abrir. Si el navegador lo bloquea, arranca con el primer gesto
+    // Se intenta al abrir. Si el navegador lo bloquea, cada gesto lo reintenta
     const sonar = () => {
-      if (activo && !document.hidden) ctx.resume().catch(() => {})
-    }
-    const quitar = () => GESTOS.forEach((g) => removeEventListener(g, sonar))
-    ctx.onstatechange = () => {
-      if (ctx.state === 'running') quitar()
+      if (audio.paused && !document.hidden) audio.play().catch(() => {})
     }
     GESTOS.forEach((g) => addEventListener(g, sonar))
     sonar()
 
     // Silencio al cambiar de pestaña o bloquear el móvil
-    const visibilidad = () => {
-      if (document.hidden) {
-        ctx.suspend()
-      } else {
-        GESTOS.forEach((g) => addEventListener(g, sonar))
-        sonar()
-      }
-    }
+    const visibilidad = () => (document.hidden ? audio.pause() : sonar())
     document.addEventListener('visibilitychange', visibilidad)
 
     return () => {
-      activo = false
-      quitar()
+      GESTOS.forEach((g) => removeEventListener(g, sonar))
       document.removeEventListener('visibilitychange', visibilidad)
-      ctx.onstatechange = null
-      ctx.close()
+      audio.pause()
+      URL.revokeObjectURL(url)
     }
   }, [])
 
