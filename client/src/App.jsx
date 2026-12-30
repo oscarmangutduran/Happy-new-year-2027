@@ -1,5 +1,6 @@
 import Bengala from './Bengala.jsx'
 import Fuegos from './Fuegos.jsx'
+import Musica from './Musica.jsx'
 import ayuntamiento from './assets/ayuntamiento.svg'
 import foto from './assets/foto.jpeg'
 
@@ -26,6 +27,7 @@ export default function App() {
           alt="Dos personas sonrientes forman un corazón con las manos delante del árbol de Navidad"
         />
       </div>
+      <Musica />
     </main>
   )
 }
