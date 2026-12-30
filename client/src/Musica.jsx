@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import cancion from './music/Jingle Bells - EASY Piano.mp3'
 
 // La grabación trae silencio antes y después: solo se usa este tramo (segundos)
-const INICIO = 7.9
+const INICIO = 8.1
 const FIN = 90.3
 
 const GESTOS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
