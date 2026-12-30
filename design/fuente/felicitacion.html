@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es"><meta charset="utf-8"><title>Felicitación 2027</title>
+<!-- Abrir con ?f=horizontal | cuadrada | historia | fondo -->
+<style>body{margin:0;background:#120a1f}canvas{display:block;max-width:100%}</style>
+<canvas id="c"></canvas>
+<script>
+const TITULO = 'Feliz Año Nuevo';
+const FRASE = ['Doce campanadas y un año', 'entero por estrenar'];
+
+const F = {
+  horizontal:{w:1920,h:1080,agua:.83,u:86, filas:['2027'],alto:330,y:150,titulo:112,ty:640,frase:38,una:true,torre:.75,
+    fuegos:[[.11,.25,215,0],[.89,.22,225,1],[.22,.55,125,2],[.835,.55,130,3],[.03,.60,110,1],[.97,.58,110,0]]},
+  cuadrada:{w:1080,h:1080,agua:.85,u:66, filas:['2027'],alto:285,y:235,titulo:104,ty:672,frase:35,una:true,torre:.895,
+    fuegos:[[.17,.13,165,0],[.83,.12,175,1],[.5,.09,95,2],[.05,.55,95,3],[.97,.53,85,2]]},
+  historia:{w:1080,h:1920,agua:.86,u:84, filas:['20','27'],alto:370,y:310,titulo:132,ty:1275,frase:46,una:false,torre:.89,
+    fuegos:[[.2,.10,190,0],[.82,.12,210,1],[.06,.40,140,2],[.95,.43,150,3],[.05,.555,95,1],[.96,.56,90,0]]},
+};
+F.fondo = {...F.horizontal, limpio:true,
+  fuegos:[[.16,.30,250,0],[.84,.26,260,1],[.36,.17,150,2],[.65,.40,150,3],[.03,.6,120,1],[.5,.5,95,0]]};
+
+const o = F[new URLSearchParams(location.search).get('f')] || F.horizontal;
+const {w:W,h:H} = o, Y = Math.round(H*o.agua);
+const cv = document.getElementById('c'); cv.width=W; cv.height=H;
+const g = cv.getContext('2d');
+let s = 2027; const R=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const r=(a,b)=>a+R()*(b-a), rn=()=>(R()+R()+R()-1.5)/1.5;
+const COL=[['255,120,96','255,214,170'],['120,226,204','232,255,240'],['255,196,92','255,244,206'],['240,130,190','255,220,236']];
+
+function halo(x,y,rad,c,a){const q=g.createRadialGradient(x,y,0,x,y,rad);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.4,`rgba(${c},${a*.35})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-rad,y-rad,2*rad,2*rad)}
+
+function cielo(){
+  const q=g.createLinearGradient(0,0,0,Y);
+  q.addColorStop(0,'#150b2b');q.addColorStop(.45,'#33174d');q.addColorStop(.78,'#74305f');q.addColorStop(1,'#d0695f');
+  g.fillStyle=q;g.fillRect(0,0,W,Y);
+  for(let i=0;i<W*Y/5200;i++){g.fillStyle=`rgba(255,238,225,${r(.12,.7)})`;const y=Y*.75*R()**1.4;g.beginPath();g.arc(R()*W,y,r(.5,1.5),0,7);g.fill()}
+}
+function fuego(x,y,rad,k){
+  const [c,cl]=COL[k];
+  g.globalCompositeOperation='lighter';g.lineCap='round';
+  halo(x,y,rad*1.5,c,.26);
+  for(const [n,m] of [[64,1],[40,.62],[22,.32]]) for(let i=0;i<n;i++){
+    const a=(i+r(-.3,.3))/n*Math.PI*2, L=rad*m*r(.86,1.05), S=22;
+    let px,py;
+    for(let j=2;j<=S;j++){const t=j/S,e=1-(1-t)**2;
+      const X=x+Math.cos(a)*L*e, Yy=y+Math.sin(a)*L*e+rad*.17*t*t;
+      if(px!==undefined){g.strokeStyle=`rgba(${t>.8?cl:c},${.08+.72*t*t})`;g.lineWidth=(.5+1.7*t)*rad/190+.4;g.beginPath();g.moveTo(px,py);g.lineTo(X,Yy);g.stroke()}
+      px=X;py=Yy}
+    g.fillStyle=`rgba(${cl},.95)`;g.beginPath();g.arc(px,py,rad/95+.6,0,7);g.fill();
+    halo(px,py,rad/13,c,.4);
+  }
+  halo(x,y,rad*.2,cl,.6);
+  g.globalCompositeOperation='source-over';
+}
+const DIG={
+ 2:'M.04,.27C.05,.09 .17,0 .31,0C.47,0 .59,.11 .59,.27C.59,.5 .22,.7 .03,1L.62,1',
+ 0:'M.31,0C.52,0 .61,.24 .61,.5C.61,.76 .52,1 .31,1C.1,1 .01,.76 .01,.5C.01,.24 .1,0 .31,0Z',
+ 7:'M.02,0L.61,0C.42,.3 .27,.62 .22,1'};
+function bengala(){
+  const A=o.alto, paso=A*.82;
+  o.filas.forEach((fila,f)=>{
+    const x0=W/2-(paso*(fila.length-1)+A*.62)/2, y0=o.y+f*A*1.2;
+    [...fila].forEach((d,i)=>{
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',DIG[d]);
+      const P=new Path2D(), m=new DOMMatrix([A,0,0,A,x0+i*paso,y0]);P.addPath(new Path2D(DIG[d]),m);
+      g.globalCompositeOperation='lighter';g.lineCap=g.lineJoin='round';
+      for(const [b,lw,c] of [[.13,.12,'255,120,70,.5'],[.045,.07,'255,160,85,.55']]){g.filter=`blur(${A*b}px)`;g.strokeStyle=`rgba(${c})`;g.lineWidth=A*lw;g.stroke(P)}g.filter='none';
+      const len=p.getTotalLength(), N=Math.round(len*620);
+      for(let n=0;n<N;n++){
+        const q=p.getPointAtLength(R()*len), X=x0+i*paso+q.x*A+rn()*A*.012, Q=y0+q.y*A+rn()*A*.012;
+        const a=R()*Math.PI*2, L=A*(.02+.15*R()**3.2), dx=Math.cos(a)*L, dy=Math.sin(a)*L;
+        const h=R(), c=h<.5?'255,206,130':h<.8?'255,160,92':'255,240,214';
+        g.strokeStyle=`rgba(${c},${r(.25,.8)})`;g.lineWidth=r(.6,1.7)*A/330;
+        g.beginPath();g.moveTo(X+dx*.25,Q+dy*.25);g.quadraticCurveTo(X+dx*.7,Q+dy*.7,X+dx,Q+dy+L*.12);g.stroke();
+        if(R()<.16){g.fillStyle='rgba(255,244,220,.95)';g.beginPath();g.arc(X+dx,Q+dy+L*.12,r(.8,2)*A/330,0,7);g.fill()}
+      }
+      g.globalCompositeOperation='source-over';
+      g.strokeStyle='#ffe2a6';g.lineWidth=A*.034;g.stroke(P);
+      g.strokeStyle='#fffaf0';g.lineWidth=A*.02;g.stroke(P);
+    });
+  });
+}
+function casas(base,u,col,luz,pr){
+  let x=-u*.4;
+  while(x<W+u){
+    const w=u*r(.75,1.35),h=u*r(.75,1.7),t=u*r(.3,.55),y=base-h;
+    g.fillStyle=col;
+    g.fillRect(x,y,w+1,h+4);
+    g.beginPath();g.moveTo(x-u*.06,y+1);g.lineTo(x+w/2,y-t);g.lineTo(x+w+u*.06,y+1);g.fill();
+    if(R()<.55)g.fillRect(x+w*.7,y-t*.85,u*.12,t*.8);
+    g.strokeStyle=`rgba(255,176,130,${luz})`;g.lineWidth=u/50;g.beginPath();g.moveTo(x-u*.06,y);g.lineTo(x+w/2,y-t);g.lineTo(x+w+u*.06,y);g.stroke();
+    const cols=w>u?3:2, ww=u*.13, vh=u*.2;
+    for(let yy=y+u*.16;yy<base-u*.28;yy+=u*.38)for(let c=0;c<cols;c++)if(R()<pr){
+      const X=x+w*(c+.5)/cols-ww/2;halo(X+ww/2,yy+vh/2,u*.32,'255,180,90',.22);
+      g.fillStyle=R()<.7?'#ffcf7d':'#ffe9b8';g.fillRect(X,yy,ww,vh);g.fillStyle=col;g.fillRect(X+ww/2-u*.008,yy,u*.016,vh)}
+    x+=w+(R()<.2?u*.15:0);
+  }
+}
+function torre(x,u,base,col){
+  const w=u*1.05,h=u*3.1,y=base-h;g.fillStyle=col;
+  g.fillRect(x-w/2,y,w,h+4);g.fillRect(x-w*.6,y-u*.08,w*1.2,u*.14);g.fillRect(x-w*.56,y+u*1.12,w*1.12,u*.08);
+  g.fillRect(x-w*.36,y-u*.6,w*.72,u*.55);
+  g.fillStyle='#ffcf7d';for(const d of[-.17,.17]){g.beginPath();g.arc(x+d*w,y-u*.34,u*.1,Math.PI,0);g.lineTo(x+d*w+u*.1,y-u*.1);g.lineTo(x+d*w-u*.1,y-u*.1);g.fill()}
+  g.fillStyle=col;g.beginPath();g.moveTo(x-w*.45,y-u*.58);g.lineTo(x,y-u*1.45);g.lineTo(x+w*.45,y-u*.58);g.fill();
+  g.fillRect(x-u*.015,y-u*1.75,u*.03,u*.4);
+  const cy=y+u*.58,q=u*.4;halo(x,cy,u*1.3,'255,214,140',.4);
+  g.fillStyle='#fff0cc';g.beginPath();g.arc(x,cy,q,0,7);g.fill();
+  g.strokeStyle='#3a1a3f';g.lineCap='butt';
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;g.lineWidth=u*.03;g.beginPath();g.moveTo(x+Math.sin(a)*q*.78,cy-Math.cos(a)*q*.78);g.lineTo(x+Math.sin(a)*q*.92,cy-Math.cos(a)*q*.92);g.stroke()}
+  g.lineCap='round';g.lineWidth=u*.055;g.beginPath();g.moveTo(x,cy);g.lineTo(x,cy-q*.45);g.stroke();
+  g.lineWidth=u*.03;g.beginPath();g.moveTo(x,cy+q*.12);g.lineTo(x,cy-q*.72);g.stroke();
+  g.fillStyle='#ffcf7d';for(const yy of[1.55,2.05]){g.fillRect(x-u*.07,y+u*yy,u*.14,u*.26)}
+}
+function agua(){
+  const src=document.createElement('canvas');src.width=W;src.height=Y;src.getContext('2d').drawImage(cv,0,0,W,Y,0,0,W,Y);
+  const D=H-Y;g.fillStyle='#1c0e30';g.fillRect(0,Y,W,D);
+  // reflejo comprimido para que los fuegos lleguen al agua
+  for(let i=0;i<D;i++){const t=i/D, sy=Y-1-(i*1.6+t*t*D*2.2);if(sy<0)break;
+    const amp=1+t*13, dx=Math.sin(i*.55/(1+t*1.4))*amp+Math.sin(i*.19+1)*amp*.6;
+    g.globalAlpha=.68-.2*t;g.drawImage(src,0,sy,W,1,dx-16,Y+i,W+32,1)}
+  g.globalAlpha=1;
+  const q=g.createLinearGradient(0,Y,0,H);q.addColorStop(0,'rgba(24,11,40,.15)');q.addColorStop(1,'rgba(24,11,40,.72)');g.fillStyle=q;g.fillRect(0,Y,W,D);
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<W*D/2300;i++){const t=R(),l=r(8,46)*(.4+t);g.fillStyle=`rgba(255,190,140,${r(.04,.2)})`;g.fillRect(R()*W,Y+t*D,l,1+t*1.2)}
+  g.globalCompositeOperation='source-over';
+}
+function texto(){
+  g.textAlign='center';g.textBaseline='alphabetic';
+  g.shadowColor='rgba(35,12,48,.85)';g.shadowBlur=26;
+  g.fillStyle='#fff6e6';g.font=`italic ${o.titulo}px Garamond, Georgia, serif`;g.fillText(TITULO,W/2,o.ty);
+  g.font=`${o.frase}px Garamond, Georgia, serif`;g.fillStyle='#ffe3c4';
+  (o.una?[FRASE.join(' ')]:FRASE).forEach((l,i)=>g.fillText(l,W/2,o.ty+o.frase*(1.75+i*1.25)));
+  g.shadowBlur=0;
+}
+cielo();
+o.fuegos.forEach(([x,y,q,k])=>fuego(x*W,y*H,q,k));
+if(!o.limpio) bengala();
+g.fillStyle='#54264f';g.fillRect(0,Y-o.u*.56,W,o.u*.56);
+casas(Y-o.u*.55,o.u*.8,'#54264f',.3,.35);
+torre(W*o.torre,o.u*.92,Y,'#32173c');
+casas(Y,o.u,'#24102f',.5,.6);
+agua();
+if(!o.limpio) texto();
+</script></html>
