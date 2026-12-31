@@ -3,8 +3,9 @@ import Bengala from './Bengala.jsx'
 import Fuegos from './Fuegos.jsx'
 import Musica from './Musica.jsx'
 import Portada from './Portada.jsx'
-import ayuntamiento from './assets/ayuntamiento.svg'
 import foto from './assets/foto.jpeg'
+import iglesia from './assets/iglesia.svg'
+import soportales from './assets/soportales.svg'
 
 export default function App() {
   const [abierta, setAbierta] = useState(false)
@@ -13,8 +14,9 @@ export default function App() {
     <main className="felicitacion">
       <Fuegos />
       <div className="casas" />
+      <img className="iglesia" src={iglesia} width="680" height="930" alt="" />
       <div className="plaza" />
-      <img className="ayuntamiento" src={ayuntamiento} width="1300" height="1010" alt="" />
+      <img className="soportales" src={soportales} width="430" height="940" alt="" />
 
       {abierta && (
         <div className="contenido">

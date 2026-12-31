@@ -12,11 +12,11 @@ body {
   font-family: 'EB Garamond', Garamond, Georgia, serif;
 }
 
-/* Apaisado: ayuntamiento a la izquierda, texto y foto a la derecha */
+/* Apaisado: iglesia a la izquierda, soportales a la derecha y texto en medio */
 .felicitacion {
   --plaza: 12svh;
-  --edificio: min(56vw, 102svh);
-  --centro: 30vw;
+  --iglesia: min(82svh, 62vw);
+  --soportales: min(86svh, 58vw);
 
   position: relative;
   min-height: 100svh;
@@ -30,7 +30,8 @@ body {
 .fuegos,
 .casas,
 .plaza,
-.ayuntamiento {
+.iglesia,
+.soportales {
   position: absolute;
 }
 
@@ -42,7 +43,7 @@ body {
 
 .casas {
   inset: auto 0 calc(var(--plaza) - 1px);
-  height: calc(var(--edificio) * 0.2);
+  height: calc(var(--iglesia) * 0.24);
   background: url('./assets/casas.svg') 0 100% / auto 100% repeat-x;
 }
 
@@ -50,19 +51,24 @@ body {
   inset: auto 0 0;
   height: var(--plaza);
   background:
-    radial-gradient(
-      ellipse calc(var(--edificio) * 0.6) 75% at var(--centro) 0,
-      rgb(255 200 120 / 0.55),
-      transparent
-    ),
+    radial-gradient(ellipse 34vw 80% at 18vw 0, rgb(255 200 120 / 0.5), transparent),
+    radial-gradient(ellipse 26vw 90% at 90vw 30%, rgb(255 200 120 / 0.45), transparent),
     url('./assets/plaza.svg') 0 0 / 100% 100%;
 }
 
-.ayuntamiento {
-  bottom: calc(var(--plaza) - 0.4svh);
-  left: calc(var(--centro) - var(--edificio) / 2);
-  width: var(--edificio);
-  height: auto;
+.iglesia {
+  bottom: calc(var(--plaza) - 0.6svh);
+  left: 0;
+  width: auto;
+  height: var(--iglesia);
+}
+
+/* Más cerca que la iglesia: pisa la plaza y sale por el borde */
+.soportales {
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: var(--soportales);
 }
 
 .contenido {
@@ -72,7 +78,7 @@ body {
   align-items: center;
   justify-content: center;
   width: 36vw;
-  margin-left: 61vw;
+  margin-left: 31vw;
   padding: 1svh 0 2svh;
   text-align: center;
 }
@@ -147,7 +153,7 @@ h1 {
   justify-content: center;
   gap: 4svh;
   width: 100%;
-  padding: 0 3vw 12svh 60vw;
+  padding: 0 30vw 24svh;
   border: 0;
   background: rgb(21 11 43 / 0.45);
   color: #fff6e6;
@@ -156,7 +162,7 @@ h1 {
 }
 
 .sobre {
-  width: min(31vw, 62svh);
+  width: min(30vw, 58svh);
   rotate: -2.5deg;
   filter: drop-shadow(0 1.2rem 2rem rgb(15 5 25 / 0.6));
   transition: rotate 0.3s, scale 0.3s;
@@ -183,12 +189,12 @@ h1 {
   transition: scale 0.6s;
 }
 
-/* Vertical: texto, foto y ayuntamiento, de arriba abajo */
+/* Vertical: texto, foto y plaza, de arriba abajo */
 @media (max-aspect-ratio: 1/1) {
   .felicitacion {
     --plaza: 6svh;
-    --edificio: min(98vw, 44svh);
-    --centro: 50vw;
+    --iglesia: min(36svh, 92vw);
+    --soportales: min(35svh, 90vw);
   }
 
   .portada {
