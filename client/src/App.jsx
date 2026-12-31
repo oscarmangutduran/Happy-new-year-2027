@@ -3,6 +3,8 @@ import Bengala from './Bengala.jsx'
 import Fuegos from './Fuegos.jsx'
 import Musica from './Musica.jsx'
 import Portada from './Portada.jsx'
+import arbol from './assets/arbol.webp'
+import luces from './assets/arbol-luces.webp'
 import foto from './assets/foto.jpeg'
 import iglesia from './assets/iglesia.webp'
 import soportales from './assets/soportales.webp'
@@ -18,6 +20,12 @@ export default function App() {
       <img className="iglesia" src={iglesia} width="1140" height="1845" alt="" />
       <img className="soportales" src={soportales} width="620" height="1451" alt="" />
 
+      {abierta && (
+        <div className="arbol">
+          <img src={arbol} width="660" height="1040" alt="" />
+          <img className="luces" src={luces} width="660" height="1040" alt="" />
+        </div>
+      )}
       {abierta && (
         <div className="contenido">
           <h1>

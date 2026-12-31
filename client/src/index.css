@@ -17,6 +17,7 @@ body {
   --plaza: 12svh;
   --iglesia: min(88svh, 62vw);
   --soportales: min(86svh, 58vw);
+  --arbol: min(56svh, 36vw);
 
   position: relative;
   min-height: 100svh;
@@ -73,15 +74,49 @@ body {
   height: var(--soportales);
 }
 
+/* Árbol en el centro de la plaza: se enciende al abrir el sobre */
+.arbol {
+  position: absolute;
+  bottom: 1svh;
+  left: 50%;
+  height: var(--arbol);
+  aspect-ratio: 660 / 1040;
+  translate: -50% 0;
+  animation: encender 1.6s ease-out backwards 0.2s;
+}
+
+.arbol img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.luces {
+  animation: parpadear 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes encender {
+  from {
+    opacity: 0;
+    filter: brightness(0.2);
+  }
+}
+
+@keyframes parpadear {
+  from {
+    opacity: 0.45;
+  }
+}
+
 .contenido {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   width: 36vw;
-  margin-left: 31vw;
-  padding: 1svh 0 2svh;
+  margin-left: 32vw;
+  padding: 3svh 0 2svh;
   text-align: center;
 }
 
@@ -116,8 +151,11 @@ h1 {
 
 /* Copia en papel, un poco girada */
 .foto {
+  position: absolute;
+  bottom: 7svh;
+  left: 27.5vw;
   width: auto;
-  height: min(52svh, 42vw);
+  height: min(45svh, 28vw);
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: 50% 32%;
@@ -197,6 +235,7 @@ h1 {
     --plaza: 6svh;
     --iglesia: min(36.5svh, 96vw);
     --soportales: min(35svh, 90vw);
+    --arbol: min(33svh, 74vw);
   }
 
   .portada {
@@ -229,12 +268,18 @@ h1 {
   }
 
   .foto {
+    position: static;
     height: min(33.5svh, 98vw);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .foto {
+    animation: none;
+  }
+
+  .arbol,
+  .luces {
     animation: none;
   }
 
