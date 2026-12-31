@@ -4,8 +4,8 @@ import Fuegos from './Fuegos.jsx'
 import Musica from './Musica.jsx'
 import Portada from './Portada.jsx'
 import foto from './assets/foto.jpeg'
-import iglesia from './assets/iglesia.svg'
-import soportales from './assets/soportales.svg'
+import iglesia from './assets/iglesia.webp'
+import soportales from './assets/soportales.webp'
 
 export default function App() {
   const [abierta, setAbierta] = useState(false)
@@ -15,8 +15,8 @@ export default function App() {
       <Fuegos />
       <div className="casas" />
       <div className="plaza" />
-      <img className="iglesia" src={iglesia} width="912" height="1476" alt="" />
-      <img className="soportales" src={soportales} width="430" height="940" alt="" />
+      <img className="iglesia" src={iglesia} width="1140" height="1845" alt="" />
+      <img className="soportales" src={soportales} width="620" height="1451" alt="" />
 
       {abierta && (
         <div className="contenido">

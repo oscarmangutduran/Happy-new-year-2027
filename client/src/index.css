@@ -45,6 +45,7 @@ body {
   inset: auto 0 calc(var(--plaza) - 1px);
   height: calc(var(--iglesia) * 0.22);
   background: url('./assets/casas.svg') 0 100% / auto 100% repeat-x;
+  filter: blur(1.5px);
 }
 
 .plaza {
@@ -53,7 +54,7 @@ body {
   background:
     radial-gradient(ellipse 34vw 80% at 18vw 0, rgb(255 200 120 / 0.5), transparent),
     radial-gradient(ellipse 26vw 90% at 90vw 30%, rgb(255 200 120 / 0.45), transparent),
-    url('./assets/plaza.svg') 0 0 / 100% 100%;
+    url('./assets/plaza.webp') 0 0 / 100% 100%;
 }
 
 .iglesia {
