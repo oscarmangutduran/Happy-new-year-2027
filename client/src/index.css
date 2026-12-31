@@ -15,7 +15,7 @@ body {
 /* Apaisado: iglesia a la izquierda, soportales a la derecha y texto en medio */
 .felicitacion {
   --plaza: 12svh;
-  --iglesia: min(82svh, 62vw);
+  --iglesia: min(88svh, 62vw);
   --soportales: min(86svh, 58vw);
 
   position: relative;
@@ -43,7 +43,7 @@ body {
 
 .casas {
   inset: auto 0 calc(var(--plaza) - 1px);
-  height: calc(var(--iglesia) * 0.24);
+  height: calc(var(--iglesia) * 0.22);
   background: url('./assets/casas.svg') 0 100% / auto 100% repeat-x;
 }
 
@@ -57,7 +57,8 @@ body {
 }
 
 .iglesia {
-  bottom: calc(var(--plaza) - 0.6svh);
+  /* La base no es recta: la torre se adelanta un poco sobre la plaza */
+  bottom: calc(var(--plaza) - var(--iglesia) * 0.047);
   left: 0;
   width: auto;
   height: var(--iglesia);
@@ -193,7 +194,7 @@ h1 {
 @media (max-aspect-ratio: 1/1) {
   .felicitacion {
     --plaza: 6svh;
-    --iglesia: min(36svh, 92vw);
+    --iglesia: min(36.5svh, 96vw);
     --soportales: min(35svh, 90vw);
   }
 

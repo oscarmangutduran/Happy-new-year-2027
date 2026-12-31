@@ -14,8 +14,8 @@ export default function App() {
     <main className="felicitacion">
       <Fuegos />
       <div className="casas" />
-      <img className="iglesia" src={iglesia} width="680" height="930" alt="" />
       <div className="plaza" />
+      <img className="iglesia" src={iglesia} width="912" height="1476" alt="" />
       <img className="soportales" src={soportales} width="430" height="940" alt="" />
 
       {abierta && (
